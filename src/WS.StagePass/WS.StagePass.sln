@@ -1,0 +1,49 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37906.3 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WS.StagePass.Ticketing", "WS.StagePass.Ticketing.REST\WS.StagePass.Ticketing.csproj", "{9F191FD3-67F4-4D0D-B730-AED9A88B48DB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WS.StagePass.Catalog", "WS.StagePass.Catalog.GraphQL\WS.StagePass.Catalog.csproj", "{D5F79DEF-2F21-4C13-8EC7-C3A2A94FEC3E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WS.StagePass.ApiGateway", "WS.StagePass.ApiGateway\WS.StagePass.ApiGateway.csproj", "{8DAECB26-A3E4-4898-A897-E98D221AC821}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WS.StagePass.SharedContracts", "WS.StagePass.SharedContracts\WS.StagePass.SharedContracts.csproj", "{DA19498A-0D5D-430E-9E80-01EBF56C40C9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WS.StagePass.Tests", "WS.StagePass.Tests\WS.StagePass.Tests.csproj", "{7F49053A-7687-4734-9A22-D7D36DD71537}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{9F191FD3-67F4-4D0D-B730-AED9A88B48DB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9F191FD3-67F4-4D0D-B730-AED9A88B48DB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9F191FD3-67F4-4D0D-B730-AED9A88B48DB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9F191FD3-67F4-4D0D-B730-AED9A88B48DB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D5F79DEF-2F21-4C13-8EC7-C3A2A94FEC3E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D5F79DEF-2F21-4C13-8EC7-C3A2A94FEC3E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D5F79DEF-2F21-4C13-8EC7-C3A2A94FEC3E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D5F79DEF-2F21-4C13-8EC7-C3A2A94FEC3E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8DAECB26-A3E4-4898-A897-E98D221AC821}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8DAECB26-A3E4-4898-A897-E98D221AC821}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8DAECB26-A3E4-4898-A897-E98D221AC821}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8DAECB26-A3E4-4898-A897-E98D221AC821}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DA19498A-0D5D-430E-9E80-01EBF56C40C9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DA19498A-0D5D-430E-9E80-01EBF56C40C9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DA19498A-0D5D-430E-9E80-01EBF56C40C9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DA19498A-0D5D-430E-9E80-01EBF56C40C9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7F49053A-7687-4734-9A22-D7D36DD71537}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7F49053A-7687-4734-9A22-D7D36DD71537}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7F49053A-7687-4734-9A22-D7D36DD71537}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7F49053A-7687-4734-9A22-D7D36DD71537}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {21622906-5F27-4B79-827B-22B6FBDA8C1D}
+	EndGlobalSection
+EndGlobal
