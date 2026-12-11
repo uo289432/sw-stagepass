@@ -8,7 +8,7 @@ public class Reservation
     public int Quantity { get; set; }
     public decimal TotalPrice { get; set; }
     public string TicketCode { get; set; } = string.Empty;
-    public string Status { get; set; } = "Confirmed";
+    public string Status { get; set; } = ReservationStatus.Confirmed;
     public string? IdempotencyKey { get; set; }
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 

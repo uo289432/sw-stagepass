@@ -17,8 +17,6 @@ namespace WS.StagePass.Ticketing.Controllers;
 public class ReservationsController : ControllerBase
 {
     private const string IdempotencyHeader = "Idempotency-Key";
-    private const string StatusConfirmed = "Confirmed";
-    private const string StatusCancelled = "Cancelled";
     private const string TicketCodeChars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
     private readonly TicketingDbContext _dbContext;
@@ -95,7 +93,7 @@ public class ReservationsController : ControllerBase
             Quantity = request.Quantity,
             TotalPrice = zone.Price * request.Quantity,
             TicketCode = GenerateTicketCode(),
-            Status = StatusConfirmed,
+            Status = ReservationStatus.Confirmed,
             IdempotencyKey = idempotencyKey,
             CreatedAtUtc = DateTime.UtcNow
         };
@@ -207,7 +205,7 @@ public class ReservationsController : ControllerBase
             return AccessForbidden();
         }
 
-        if (reservation.Status == StatusCancelled)
+        if (reservation.Status == ReservationStatus.Cancelled)
         {
             return Problem(
                 statusCode: StatusCodes.Status409Conflict,
@@ -215,7 +213,7 @@ public class ReservationsController : ControllerBase
                 detail: $"Reservation '{id}' is already cancelled.");
         }
 
-        reservation.Status = StatusCancelled;
+        reservation.Status = ReservationStatus.Cancelled;
         reservation.TicketZone.AvailableSeats += reservation.Quantity;
 
         try
