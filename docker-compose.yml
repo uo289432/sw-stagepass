@@ -37,6 +37,73 @@ services:
     networks:
       - stagepass-net
 
+  ticketing-api:
+    build:
+      context: .
+      dockerfile: src/WS.StagePass/WS.StagePass.Ticketing.REST/Dockerfile
+    container_name: stagepass-ticketing-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=ticketing_db;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Username: ${RABBITMQ_USER}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
+      Jwt__SecretKey: ${JWT_SECRET_KEY}
+    ports:
+      - "5001:8080"
+    networks:
+      - stagepass-net
+
+  catalog-graphql:
+    build:
+      context: .
+      dockerfile: src/WS.StagePass/WS.StagePass.Catalog.GraphQL/Dockerfile
+    container_name: stagepass-catalog-graphql
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=catalog_db;Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}"
+      RabbitMq__Host: rabbitmq
+      RabbitMq__Username: ${RABBITMQ_USER}
+      RabbitMq__Password: ${RABBITMQ_PASSWORD}
+      Jwt__SecretKey: ${JWT_SECRET_KEY}
+    ports:
+      - "5002:8080"
+    networks:
+      - stagepass-net
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: src/WS.StagePass/WS.StagePass.ApiGateway/Dockerfile
+    container_name: stagepass-api-gateway
+    restart: unless-stopped
+    depends_on:
+      - ticketing-api
+      - catalog-graphql
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      ReverseProxy__Clusters__ticketing-cluster__Destinations__destination1__Address: "http://ticketing-api:8080"
+      ReverseProxy__Clusters__catalog-cluster__Destinations__destination1__Address: "http://catalog-graphql:8080"
+    ports:
+      - "5000:8080"
+    networks:
+      - stagepass-net
+
 volumes:
   postgres_data:
 

@@ -1,0 +1,36 @@
+# Build outputs
+**/bin/
+**/obj/
+**/out/
+**/publish/
+**/TestResults/
+
+# Version control & IDEs
+**/.git/
+**/.github/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+**/*.suo
+
+# Node / Frontend
+**/node_modules/
+**/dist/
+**/.vite/
+
+# Environment & Secrets
+.env
+.env.*
+**/.env
+
+# Temporary & OS files
+**/*.tmp
+**/*.Backup.tmp
+**/*.log
+**/*~
+**/*.swp
+.DS_Store
+Thumbs.db
+Desktop.ini
+
