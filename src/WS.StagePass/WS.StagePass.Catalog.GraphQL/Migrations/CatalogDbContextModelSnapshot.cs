@@ -93,6 +93,9 @@ namespace WS.StagePass.Catalog.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<int>("TotalSeatsSummary")
+                        .HasColumnType("integer");
+
                     b.Property<Guid>("VenueId")
                         .HasColumnType("uuid");
 

@@ -8,6 +8,7 @@ public class Concert
     public DateTime DateUtc { get; set; }
     public string Status { get; set; } = ConcertStatus.Published;
     public int AvailableSeatsSummary { get; set; }
+    public int TotalSeatsSummary { get; set; }
     public Guid PromoterId { get; set; }
     public Guid ArtistId { get; set; }
     public Guid VenueId { get; set; }

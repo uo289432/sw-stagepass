@@ -56,14 +56,13 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
-// External Metadata (MusicBrainz) & Caching
+// External Metadata (Deezer) & Caching
 builder.Services.AddMemoryCache();
 
 builder.Services
-    .AddHttpClient<IMusicMetadataService, MusicBrainzService>(client =>
+    .AddHttpClient<IMusicMetadataService, DeezerMusicMetadataService>(client =>
     {
-        client.BaseAddress = new Uri("https://musicbrainz.org/ws/2/");
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("StagePass/1.0 (uo289432@uniovi.es)");
+        client.BaseAddress = new Uri("https://api.deezer.com/");
         client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
     })
     .AddStandardResilienceHandler(options =>
@@ -80,6 +79,7 @@ builder.Services.AddMassTransit(bus =>
 {
     bus.AddConsumer<TicketsReservedConsumer>();
     bus.AddConsumer<TicketsCancelledConsumer>();
+    bus.AddConsumer<TicketZoneCreatedConsumer>();
 
     bus.UsingRabbitMq((context, cfg) =>
     {

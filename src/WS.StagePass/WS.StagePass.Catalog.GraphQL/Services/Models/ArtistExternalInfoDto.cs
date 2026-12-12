@@ -2,11 +2,11 @@ namespace WS.StagePass.Catalog.Services.Models;
 
 public class ArtistExternalInfoDto
 {
-    public string? MusicBrainzId { get; init; }
-    public string? Type { get; init; }
-    public string? Country { get; init; }
-    public string? Disambiguation { get; init; }
-    public List<string> Tags { get; init; } = [];
-    public string Source { get; init; } = ArtistMetadataSource.MusicBrainz;
+    public long? DeezerId { get; init; }
+    public string? PictureUrl { get; init; }
+    public int? FansCount { get; init; }
+    public string? DeezerUrl { get; init; }
+    public List<ArtistAlbumDto> TopAlbums { get; init; } = [];
+    public List<ArtistTrackDto> TopTracks { get; init; } = [];
+    public string Source { get; init; } = ArtistMetadataSource.Deezer;
 }
-

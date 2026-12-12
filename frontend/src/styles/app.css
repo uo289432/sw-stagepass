@@ -1,0 +1,67 @@
+:root {
+  --sp-canvas-bg: #eef2f6;
+  --sp-chrome-bg: #0f172a;
+  --sp-chrome-border: #1e293b;
+  --sp-card-border: #dbe3ee;
+}
+
+body {
+  background-color: var(--sp-canvas-bg);
+  color: #0f172a;
+}
+
+.sp-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #e2e8f0;
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.sp-nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.sp-nav-link:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 2px;
+}
+
+.sp-nav-link.active {
+  background-color: rgba(99, 102, 241, 0.24);
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1px rgba(129, 140, 248, 0.35);
+}
+
+.sp-signout-btn {
+  color: #e2e8f0;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.sp-signout-btn:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.sp-footer-link {
+  color: #94a3b8;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.sp-footer-link:hover {
+  color: #ffffff;
+}

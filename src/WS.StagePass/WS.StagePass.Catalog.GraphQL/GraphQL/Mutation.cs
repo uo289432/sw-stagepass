@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using WS.StagePass.Catalog.Data;
 using WS.StagePass.Catalog.GraphQL.Inputs;
 using WS.StagePass.Catalog.Model;
+using WS.StagePass.Catalog.Services;
 using WS.StagePass.SharedContracts.Events;
 
 namespace WS.StagePass.Catalog.GraphQL;
@@ -20,10 +21,11 @@ public class Mutation
         ConcertStatus.Cancelled
     ];
 
-    [Authorize(Roles = new[] { UserRoles.Promoter, UserRoles.Admin })]
+    [Authorize(Roles = new[] { UserRoles.Admin })]
     public async Task<Artist> CreateArtist(
         CreateArtistInput input,
         CatalogDbContext db,
+        [Service] IMusicMetadataService musicMetadataService,
         CancellationToken cancellationToken)
     {
         RequireNonEmpty(input.Name, nameof(input.Name));
@@ -31,14 +33,19 @@ public class Mutation
         RequireNonEmpty(input.Country, nameof(input.Country));
         RequireNonEmpty(input.Bio, nameof(input.Bio));
 
+        var artistName = input.Name.Trim();
+        var imageUrl = string.IsNullOrWhiteSpace(input.ImageUrl)
+            ? await musicMetadataService.GetArtistPictureUrlAsync(artistName, cancellationToken)
+            : input.ImageUrl.Trim();
+
         var artist = new Artist
         {
             Id = Guid.NewGuid(),
-            Name = input.Name.Trim(),
+            Name = artistName,
             Genre = input.Genre.Trim(),
             Country = input.Country.Trim(),
             Bio = input.Bio.Trim(),
-            ImageUrl = string.IsNullOrWhiteSpace(input.ImageUrl) ? null : input.ImageUrl.Trim()
+            ImageUrl = imageUrl
         };
 
         db.Artists.Add(artist);
@@ -47,7 +54,7 @@ public class Mutation
         return artist;
     }
 
-    [Authorize(Roles = new[] { UserRoles.Promoter, UserRoles.Admin })]
+    [Authorize(Roles = new[] { UserRoles.Admin })]
     public async Task<Venue> CreateVenue(
         CreateVenueInput input,
         CatalogDbContext db,
@@ -115,6 +122,7 @@ public class Mutation
             DateUtc = dateUtc,
             Status = ConcertStatus.Published,
             AvailableSeatsSummary = initialAvailableSeats,
+            TotalSeatsSummary = initialAvailableSeats,
             PromoterId = promoterId,
             ArtistId = artist.Id,
             VenueId = venue.Id,

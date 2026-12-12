@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WS.StagePass.Catalog.Model;
+using WS.StagePass.Catalog.Services;
 
 namespace WS.StagePass.Catalog.Data;
 
@@ -18,17 +19,82 @@ public static class CatalogDbInitializer
 
     public static async Task InitializeAsync(IServiceProvider serviceProvider)
     {
-        var factory = serviceProvider.GetRequiredService<IDbContextFactory<CatalogDbContext>>();
+        using var scope = serviceProvider.CreateScope();
+        var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<CatalogDbContext>>();
         await using var context = await factory.CreateDbContextAsync();
 
         await context.Database.MigrateAsync();
 
-        if (await context.Artists.AnyAsync())
+        if (!await context.Artists.AnyAsync())
+        {
+            await SeedAsync(context);
+        }
+
+        await BackfillTotalSeatsSummaryAsync(context);
+
+        var musicMetadataService = scope.ServiceProvider.GetRequiredService<IMusicMetadataService>();
+        await BackfillMissingArtistImagesAsync(context, musicMetadataService);
+    }
+
+    private static async Task BackfillTotalSeatsSummaryAsync(CatalogDbContext context)
+    {
+        var concerts = await context.Concerts
+            .Where(c => c.TotalSeatsSummary == 0)
+            .ToListAsync();
+
+        if (concerts.Count == 0)
         {
             return;
         }
 
-        await SeedAsync(context);
+        foreach (var concert in concerts)
+        {
+            concert.TotalSeatsSummary = concert.AvailableSeatsSummary;
+        }
+
+        await context.SaveChangesAsync();
+    }
+
+    private static async Task BackfillMissingArtistImagesAsync(
+        CatalogDbContext context,
+        IMusicMetadataService musicMetadataService)
+    {
+        var artists = await context.Artists.ToListAsync();
+        var updated = false;
+
+        foreach (var artist in artists)
+        {
+            if (!NeedsArtistImageBackfill(artist.ImageUrl))
+            {
+                continue;
+            }
+
+            var pictureUrl = await musicMetadataService.GetArtistPictureUrlAsync(artist.Name);
+            if (!string.IsNullOrWhiteSpace(pictureUrl))
+            {
+                artist.ImageUrl = pictureUrl;
+                updated = true;
+            }
+        }
+
+        if (updated)
+        {
+            await context.SaveChangesAsync();
+        }
+    }
+
+    private static bool NeedsArtistImageBackfill(string? imageUrl)
+    {
+        if (string.IsNullOrWhiteSpace(imageUrl))
+        {
+            return true;
+        }
+
+        var trimmed = imageUrl.Trim();
+        return trimmed.Contains("example.com", StringComparison.OrdinalIgnoreCase)
+            || trimmed.Contains("placeholder", StringComparison.OrdinalIgnoreCase)
+            || trimmed.Contains("placehold.co", StringComparison.OrdinalIgnoreCase)
+            || trimmed.Contains("dummyimage.com", StringComparison.OrdinalIgnoreCase);
     }
 
     private static async Task SeedAsync(CatalogDbContext context)
@@ -136,6 +202,7 @@ public static class CatalogDbInitializer
         DateUtc = dateUtc,
         Status = status,
         AvailableSeatsSummary = availableSeatsSummary,
+        TotalSeatsSummary = availableSeatsSummary,
         PromoterId = promoterId,
         ArtistId = artist.Id,
         VenueId = venue.Id,

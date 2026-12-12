@@ -1,6 +1,8 @@
+using MassTransit;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using WS.StagePass.SharedContracts.Events;
 using WS.StagePass.Ticketing.Data;
 using WS.StagePass.Ticketing.Model;
 using WS.StagePass.Ticketing.Payloads.Inventory;
@@ -13,10 +15,12 @@ namespace WS.StagePass.Ticketing.Controllers;
 public class InventoryController : ControllerBase
 {
     private readonly TicketingDbContext _dbContext;
+    private readonly IPublishEndpoint _publishEndpoint;
 
-    public InventoryController(TicketingDbContext dbContext)
+    public InventoryController(TicketingDbContext dbContext, IPublishEndpoint publishEndpoint)
     {
         _dbContext = dbContext;
+        _publishEndpoint = publishEndpoint;
     }
 
     // Returns the ticket zones for a concert including price, total capacity, and available seats.
@@ -85,6 +89,15 @@ public class InventoryController : ControllerBase
 
         _dbContext.TicketZones.Add(zone);
         await _dbContext.SaveChangesAsync(cancellationToken);
+
+        await _publishEndpoint.Publish(
+            new TicketZoneCreatedEvent(
+                zone.Id,
+                zone.ConcertId,
+                zone.Name,
+                zone.TotalSeats,
+                DateTime.UtcNow),
+            cancellationToken);
 
         var dto = new TicketZoneDto(zone.Id, zone.ConcertId, zone.Name, zone.Price, zone.TotalSeats, zone.AvailableSeats);
 

@@ -144,6 +144,22 @@ public class ReservationsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = reservation.Id }, ToDto(reservation));
     }
 
+    // Returns all reservations ordered by creation date descending (Admin only)
+    [HttpGet]
+    [Authorize(Roles = "Admin")]
+    [ProducesResponseType(typeof(IEnumerable<ReservationDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+    {
+        var reservations = await _dbContext.Reservations
+            .AsNoTracking()
+            .Include(r => r.TicketZone)
+            .OrderByDescending(r => r.CreatedAtUtc)
+            .ToListAsync(cancellationToken);
+
+        return Ok(reservations.Select(ToDto));
+    }
+
     // Returns all reservations belonging to the authenticated user
     [HttpGet("mine")]
     [ProducesResponseType(typeof(IEnumerable<ReservationDto>), StatusCodes.Status200OK)]
