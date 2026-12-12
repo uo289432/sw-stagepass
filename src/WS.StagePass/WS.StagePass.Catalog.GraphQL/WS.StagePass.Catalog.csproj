@@ -10,6 +10,7 @@
     <PackageReference Include="HotChocolate.AspNetCore" Version="16.8.2" />
     <PackageReference Include="HotChocolate.AspNetCore.Authorization" Version="16.8.2" />
     <PackageReference Include="HotChocolate.Data.EntityFramework" Version="16.8.2" />
+    <PackageReference Include="MassTransit.RabbitMQ" Version="8.5.12" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.23" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.23">
       <PrivateAssets>all</PrivateAssets>

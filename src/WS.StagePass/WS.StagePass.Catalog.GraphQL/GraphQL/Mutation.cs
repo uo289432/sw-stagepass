@@ -1,10 +1,13 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using HotChocolate;
 using HotChocolate.Authorization;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using WS.StagePass.Catalog.Data;
 using WS.StagePass.Catalog.GraphQL.Inputs;
 using WS.StagePass.Catalog.Model;
+using WS.StagePass.SharedContracts.Events;
 
 namespace WS.StagePass.Catalog.GraphQL;
 
@@ -86,6 +89,7 @@ public class Mutation
         CreateConcertInput input,
         ClaimsPrincipal claimsPrincipal,
         CatalogDbContext db,
+        [Service] IPublishEndpoint publishEndpoint,
         CancellationToken cancellationToken)
     {
         var promoterId = GetUserIdOrThrow(claimsPrincipal);
@@ -93,7 +97,7 @@ public class Mutation
         RequireNonEmpty(input.Title, nameof(input.Title));
         RequireNonEmpty(input.Description, nameof(input.Description));
 
-        if (input.AvailableSeatsSummary < 0)
+        if (input.AvailableSeatsSummary is < 0)
         {
             throw CreateError(GraphQLErrorCodes.InvalidInput, "Available seats summary cannot be negative.");
         }
@@ -101,6 +105,7 @@ public class Mutation
         var dateUtc = NormalizeAndValidateFutureDate(input.DateUtc);
         var artist = await FindArtistOrThrowAsync(db, input.ArtistId, cancellationToken);
         var venue = await FindVenueOrThrowAsync(db, input.VenueId, cancellationToken);
+        var initialAvailableSeats = input.AvailableSeatsSummary ?? venue.Capacity;
 
         var concert = new Concert
         {
@@ -109,7 +114,7 @@ public class Mutation
             Description = input.Description.Trim(),
             DateUtc = dateUtc,
             Status = ConcertStatus.Published,
-            AvailableSeatsSummary = input.AvailableSeatsSummary,
+            AvailableSeatsSummary = initialAvailableSeats,
             PromoterId = promoterId,
             ArtistId = artist.Id,
             VenueId = venue.Id,
@@ -120,6 +125,15 @@ public class Mutation
 
         db.Concerts.Add(concert);
         await db.SaveChangesAsync(cancellationToken);
+
+        await publishEndpoint.Publish(
+            new ConcertPublishedEvent(
+                concert.Id,
+                concert.Title,
+                concert.DateUtc,
+                concert.AvailableSeatsSummary,
+                concert.CreatedAtUtc),
+            cancellationToken);
 
         return concert;
     }

@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Text;
+using MassTransit;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -8,6 +9,7 @@ using WS.StagePass.Catalog.Configuration;
 using WS.StagePass.Catalog.Data;
 using WS.StagePass.Catalog.GraphQL;
 using WS.StagePass.Catalog.GraphQL.Types;
+using WS.StagePass.Catalog.Messaging.Consumers;
 using WS.StagePass.Catalog.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -72,6 +74,29 @@ builder.Services
         options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(30);
         options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(15);
     });
+
+// Messaging
+builder.Services.AddMassTransit(bus =>
+{
+    bus.AddConsumer<TicketsReservedConsumer>();
+    bus.AddConsumer<TicketsCancelledConsumer>();
+
+    bus.UsingRabbitMq((context, cfg) =>
+    {
+        var rabbitMqHost = builder.Configuration["RabbitMq:Host"] ?? "localhost";
+        var rabbitMqUsername = builder.Configuration["RabbitMq:Username"] ?? "guest";
+        var rabbitMqPassword = builder.Configuration["RabbitMq:Password"] ?? "guest";
+
+        cfg.Host(rabbitMqHost, h =>
+        {
+            h.Username(rabbitMqUsername);
+            h.Password(rabbitMqPassword);
+        });
+
+        cfg.UseMessageRetry(r => r.Interval(3, TimeSpan.FromSeconds(2)));
+        cfg.ConfigureEndpoints(context);
+    });
+});
 
 // HotChocolate GraphQL
 builder.Services

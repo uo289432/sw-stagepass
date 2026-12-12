@@ -1,10 +1,12 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Cryptography;
+using MassTransit;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WS.StagePass.Ticketing.Data;
 using WS.StagePass.Ticketing.Model;
+using WS.StagePass.SharedContracts.Events;
 using WS.StagePass.Ticketing.Payloads.Reservations;
 
 namespace WS.StagePass.Ticketing.Controllers;
@@ -21,11 +23,16 @@ public class ReservationsController : ControllerBase
 
     private readonly TicketingDbContext _dbContext;
     private readonly ILogger<ReservationsController> _logger;
+    private readonly IPublishEndpoint _publishEndpoint;
 
-    public ReservationsController(TicketingDbContext dbContext, ILogger<ReservationsController> logger)
+    public ReservationsController(
+        TicketingDbContext dbContext,
+        ILogger<ReservationsController> logger,
+        IPublishEndpoint publishEndpoint)
     {
         _dbContext = dbContext;
         _logger = logger;
+        _publishEndpoint = publishEndpoint;
     }
 
     // Creates a reservation and deducts seats from the ticket zone. Supports the optional Idempotency-Key header
@@ -123,6 +130,15 @@ public class ReservationsController : ControllerBase
             }
             throw;
         }
+
+        await _publishEndpoint.Publish(
+            new TicketsReservedEvent(
+                reservation.Id,
+                zone.ConcertId,
+                zone.Id,
+                reservation.Quantity,
+                reservation.CreatedAtUtc),
+            cancellationToken);
 
         reservation.TicketZone = zone;
         return CreatedAtAction(nameof(GetById), new { id = reservation.Id }, ToDto(reservation));
@@ -228,6 +244,15 @@ public class ReservationsController : ControllerBase
                 title: "Concurrency conflict",
                 detail: "The ticket zone was modified by another operation at the same time. Please retry the cancellation.");
         }
+
+        await _publishEndpoint.Publish(
+            new TicketsCancelledEvent(
+                reservation.Id,
+                reservation.TicketZone.ConcertId,
+                reservation.TicketZoneId,
+                reservation.Quantity,
+                DateTime.UtcNow),
+            cancellationToken);
 
         return NoContent();
     }

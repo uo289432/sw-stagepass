@@ -6,5 +6,4 @@ public record CreateConcertInput(
     DateTime DateUtc,
     Guid ArtistId,
     Guid VenueId,
-    int AvailableSeatsSummary = 0);
-
+    int? AvailableSeatsSummary = null);

@@ -1,10 +1,12 @@
 using System.Text;
+using MassTransit;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using WS.StagePass.Ticketing.Configuration;
 using WS.StagePass.Ticketing.Data;
+using WS.StagePass.Ticketing.Messaging.Consumers;
 using WS.StagePass.Ticketing.Middleware;
 using WS.StagePass.Ticketing.Services;
 
@@ -13,6 +15,28 @@ var builder = WebApplication.CreateBuilder(args);
 // Database
 builder.Services.AddDbContext<TicketingDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Messaging
+builder.Services.AddMassTransit(bus =>
+{
+    bus.AddConsumer<ConcertPublishedConsumer>();
+
+    bus.UsingRabbitMq((context, cfg) =>
+    {
+        var rabbitMqHost = builder.Configuration["RabbitMq:Host"] ?? "localhost";
+        var rabbitMqUsername = builder.Configuration["RabbitMq:Username"] ?? "guest";
+        var rabbitMqPassword = builder.Configuration["RabbitMq:Password"] ?? "guest";
+
+        cfg.Host(rabbitMqHost, h =>
+        {
+            h.Username(rabbitMqUsername);
+            h.Password(rabbitMqPassword);
+        });
+
+        cfg.UseMessageRetry(r => r.Interval(3, TimeSpan.FromSeconds(2)));
+        cfg.ConfigureEndpoints(context);
+    });
+});
 
 // JWT Configuration & Token Service
 var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
