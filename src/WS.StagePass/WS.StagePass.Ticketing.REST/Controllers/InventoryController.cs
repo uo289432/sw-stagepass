@@ -11,7 +11,6 @@ namespace WS.StagePass.Ticketing.Controllers;
 
 [ApiController]
 [Route("api/inventory")]
-[Produces("application/json")]
 public class InventoryController : ControllerBase
 {
     private readonly TicketingDbContext _dbContext;

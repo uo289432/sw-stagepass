@@ -12,31 +12,34 @@ using WS.StagePass.Ticketing.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Database
-builder.Services.AddDbContext<TicketingDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-
-// Messaging
-builder.Services.AddMassTransit(bus =>
+if (!builder.Environment.IsEnvironment("Testing"))
 {
-    bus.AddConsumer<ConcertPublishedConsumer>();
+    // Database
+    builder.Services.AddDbContext<TicketingDbContext>(options =>
+        options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-    bus.UsingRabbitMq((context, cfg) =>
+    // Messaging
+    builder.Services.AddMassTransit(bus =>
     {
-        var rabbitMqHost = builder.Configuration["RabbitMq:Host"] ?? "localhost";
-        var rabbitMqUsername = builder.Configuration["RabbitMq:Username"] ?? "guest";
-        var rabbitMqPassword = builder.Configuration["RabbitMq:Password"] ?? "guest";
+        bus.AddConsumer<ConcertPublishedConsumer>();
 
-        cfg.Host(rabbitMqHost, h =>
+        bus.UsingRabbitMq((context, cfg) =>
         {
-            h.Username(rabbitMqUsername);
-            h.Password(rabbitMqPassword);
-        });
+            var rabbitMqHost = builder.Configuration["RabbitMq:Host"] ?? "localhost";
+            var rabbitMqUsername = builder.Configuration["RabbitMq:Username"] ?? "guest";
+            var rabbitMqPassword = builder.Configuration["RabbitMq:Password"] ?? "guest";
 
-        cfg.UseMessageRetry(r => r.Interval(3, TimeSpan.FromSeconds(2)));
-        cfg.ConfigureEndpoints(context);
+            cfg.Host(rabbitMqHost, h =>
+            {
+                h.Username(rabbitMqUsername);
+                h.Password(rabbitMqPassword);
+            });
+
+            cfg.UseMessageRetry(r => r.Interval(3, TimeSpan.FromSeconds(2)));
+            cfg.ConfigureEndpoints(context);
+        });
     });
-});
+}
 
 // JWT Configuration & Token Service
 var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
@@ -108,7 +111,10 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-await DbInitializer.InitializeAsync(app.Services);
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    await DbInitializer.InitializeAsync(app.Services);
+}
 
 // Configure the HTTP request pipeline.
 app.UseExceptionHandler();

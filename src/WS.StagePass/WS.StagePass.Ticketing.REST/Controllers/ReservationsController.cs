@@ -14,7 +14,6 @@ namespace WS.StagePass.Ticketing.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/reservations")]
-[Produces("application/json")]
 [ProducesResponseType(StatusCodes.Status401Unauthorized)]
 public class ReservationsController : ControllerBase
 {

@@ -14,12 +14,15 @@ using WS.StagePass.Catalog.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Database
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+if (!builder.Environment.IsEnvironment("Testing"))
+{
+    // Database
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+        ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
-builder.Services.AddPooledDbContextFactory<CatalogDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    builder.Services.AddPooledDbContextFactory<CatalogDbContext>(options =>
+        options.UseNpgsql(connectionString));
+}
 
 // JWT Authentication & Authorization
 var jwtSection = builder.Configuration.GetSection(JwtSettings.SectionName);
@@ -74,29 +77,32 @@ builder.Services
         options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(15);
     });
 
-// Messaging
-builder.Services.AddMassTransit(bus =>
+if (!builder.Environment.IsEnvironment("Testing"))
 {
-    bus.AddConsumer<TicketsReservedConsumer>();
-    bus.AddConsumer<TicketsCancelledConsumer>();
-    bus.AddConsumer<TicketZoneCreatedConsumer>();
-
-    bus.UsingRabbitMq((context, cfg) =>
+    // Messaging
+    builder.Services.AddMassTransit(bus =>
     {
-        var rabbitMqHost = builder.Configuration["RabbitMq:Host"] ?? "localhost";
-        var rabbitMqUsername = builder.Configuration["RabbitMq:Username"] ?? "guest";
-        var rabbitMqPassword = builder.Configuration["RabbitMq:Password"] ?? "guest";
+        bus.AddConsumer<TicketsReservedConsumer>();
+        bus.AddConsumer<TicketsCancelledConsumer>();
+        bus.AddConsumer<TicketZoneCreatedConsumer>();
 
-        cfg.Host(rabbitMqHost, h =>
+        bus.UsingRabbitMq((context, cfg) =>
         {
-            h.Username(rabbitMqUsername);
-            h.Password(rabbitMqPassword);
-        });
+            var rabbitMqHost = builder.Configuration["RabbitMq:Host"] ?? "localhost";
+            var rabbitMqUsername = builder.Configuration["RabbitMq:Username"] ?? "guest";
+            var rabbitMqPassword = builder.Configuration["RabbitMq:Password"] ?? "guest";
 
-        cfg.UseMessageRetry(r => r.Interval(3, TimeSpan.FromSeconds(2)));
-        cfg.ConfigureEndpoints(context);
+            cfg.Host(rabbitMqHost, h =>
+            {
+                h.Username(rabbitMqUsername);
+                h.Password(rabbitMqPassword);
+            });
+
+            cfg.UseMessageRetry(r => r.Interval(3, TimeSpan.FromSeconds(2)));
+            cfg.ConfigureEndpoints(context);
+        });
     });
-});
+}
 
 // HotChocolate GraphQL
 builder.Services
@@ -113,7 +119,10 @@ builder.Services
 
 var app = builder.Build();
 
-await CatalogDbInitializer.InitializeAsync(app.Services);
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    await CatalogDbInitializer.InitializeAsync(app.Services);
+}
 
 app.UseAuthentication();
 app.UseAuthorization();
