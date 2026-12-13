@@ -131,8 +131,6 @@ export interface VenueDto {
   city: string
   address: string
   capacity: number
-  latitude: number
-  longitude: number
 }
 
 export const CONCERT_STATUSES = ['Published', 'SoldOut', 'Cancelled'] as const
@@ -187,6 +185,4 @@ export interface CreateVenueInput {
   city: string
   address: string
   capacity: number
-  latitude: number
-  longitude: number
 }

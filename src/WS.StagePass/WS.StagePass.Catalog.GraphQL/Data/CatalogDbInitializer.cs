@@ -116,16 +116,12 @@ public static class CatalogDbInitializer
             "Movistar Arena",
             "Madrid",
             "Av. Felipe II, s/n, 28009 Madrid",
-            17453,
-            40.4240,
-            -3.6717);
+            17453);
         var palauSantJordi = CreateVenue(
             "Palau Sant Jordi",
             "Barcelona",
             "Passeig Olímpic, 5-7, 08038 Barcelona",
-            17960,
-            41.3635,
-            2.1526);
+            17960);
 
         var vetustaMorlaConcert = CreateConcert(
             Concert1Id,
@@ -171,17 +167,13 @@ public static class CatalogDbInitializer
         string name,
         string city,
         string address,
-        int capacity,
-        double latitude,
-        double longitude) => new()
+        int capacity) => new()
     {
         Id = Guid.NewGuid(),
         Name = name,
         City = city,
         Address = address,
-        Capacity = capacity,
-        Latitude = latitude,
-        Longitude = longitude
+        Capacity = capacity
     };
 
     private static Concert CreateConcert(

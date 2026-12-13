@@ -4,7 +4,5 @@ public record CreateVenueInput(
     string Name,
     string City,
     string Address,
-    int Capacity,
-    double Latitude,
-    double Longitude);
+    int Capacity);
 

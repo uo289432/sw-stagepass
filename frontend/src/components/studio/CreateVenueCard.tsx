@@ -5,15 +5,13 @@ import { notifications } from '@mantine/notifications'
 import { IconAlertTriangle, IconBuildingStadium, IconPlus } from '@tabler/icons-react'
 import { getErrorMessage } from '../../api'
 import { useCreateVenue } from '../../hooks'
-import { validateNumberInRange, validatePositiveInteger } from '../../lib/validators'
+import { validatePositiveInteger } from '../../lib/validators'
 
 interface CreateVenueFormValues {
   name: string
   city: string
   address: string
   capacity: number | string
-  latitude: number | string
-  longitude: number | string
 }
 
 export function CreateVenueCard() {
@@ -22,14 +20,12 @@ export function CreateVenueCard() {
 
   const form = useForm<CreateVenueFormValues>({
     mode: 'controlled',
-    initialValues: { name: '', city: '', address: '', capacity: '', latitude: '', longitude: '' },
+    initialValues: { name: '', city: '', address: '', capacity: '' },
     validate: {
       name: isNotEmpty('Venue name is required'),
       city: isNotEmpty('City is required'),
       address: isNotEmpty('Address is required'),
       capacity: validatePositiveInteger('Capacity'),
-      latitude: validateNumberInRange('Latitude', -90, 90),
-      longitude: validateNumberInRange('Longitude', -180, 180),
     },
   })
 
@@ -41,8 +37,6 @@ export function CreateVenueCard() {
         city: values.city.trim(),
         address: values.address.trim(),
         capacity: Number(values.capacity),
-        latitude: Number(values.latitude),
-        longitude: Number(values.longitude),
       })
       notifications.show({
         color: 'green',
@@ -56,7 +50,7 @@ export function CreateVenueCard() {
   }
 
   return (
-    <Card withBorder radius="lg" padding="lg" shadow="sm">
+    <Card withBorder radius="lg" padding="lg" shadow="sm" style={{ alignSelf: 'start' }}>
       <form onSubmit={form.onSubmit(handleSubmit)} noValidate>
         <Stack gap="sm">
           <Group gap="xs">
@@ -75,7 +69,7 @@ export function CreateVenueCard() {
             <TextInput label="City" placeholder="Madrid" required {...form.getInputProps('city')} />
           </SimpleGrid>
           <TextInput label="Address" placeholder="Av. de Felipe II, s/n" required {...form.getInputProps('address')} />
-          <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm">
+          <SimpleGrid cols={{ base: 1, sm: 1 }} spacing="sm">
             <NumberInput
               label="Capacity"
               placeholder="15000"
@@ -84,24 +78,6 @@ export function CreateVenueCard() {
               allowNegative={false}
               required
               {...form.getInputProps('capacity')}
-            />
-            <NumberInput
-              label="Latitude"
-              placeholder="40.4239"
-              min={-90}
-              max={90}
-              decimalScale={6}
-              required
-              {...form.getInputProps('latitude')}
-            />
-            <NumberInput
-              label="Longitude"
-              placeholder="-3.6716"
-              min={-180}
-              max={180}
-              decimalScale={6}
-              required
-              {...form.getInputProps('longitude')}
             />
           </SimpleGrid>
 

@@ -69,20 +69,13 @@ public class Mutation
             throw CreateError(GraphQLErrorCodes.InvalidInput, "Venue capacity must be greater than zero.");
         }
 
-        if (input.Latitude is < -90 or > 90 || input.Longitude is < -180 or > 180)
-        {
-            throw CreateError(GraphQLErrorCodes.InvalidInput, "Venue coordinates are out of valid geographic range.");
-        }
-
         var venue = new Venue
         {
             Id = Guid.NewGuid(),
             Name = input.Name.Trim(),
             City = input.City.Trim(),
             Address = input.Address.Trim(),
-            Capacity = input.Capacity,
-            Latitude = input.Latitude,
-            Longitude = input.Longitude
+            Capacity = input.Capacity
         };
 
         db.Venues.Add(venue);

@@ -183,8 +183,6 @@ const VENUE_CORE_FIELDS = `
   city
   address
   capacity
-  latitude
-  longitude
 `
 
 const CONCERT_CORE_FIELDS = `
