@@ -99,6 +99,8 @@ services:
       ASPNETCORE_HTTP_PORTS: "8080"
       ReverseProxy__Clusters__ticketing-cluster__Destinations__destination1__Address: "http://ticketing-api:8080"
       ReverseProxy__Clusters__catalog-cluster__Destinations__destination1__Address: "http://catalog-graphql:8080"
+      RateLimiting__PermitLimit: ${RATE_LIMIT_PERMIT:-60}
+      RateLimiting__WindowSeconds: ${RATE_LIMIT_WINDOW:-60}
     ports:
       - "5000:8080"
     networks:

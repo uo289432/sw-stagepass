@@ -89,6 +89,7 @@ docker-compose.override.yml
 # ========================
 # Environment & Secrets
 # ========================
+.venv/
 .env
 .env.local
 .env.*.local
