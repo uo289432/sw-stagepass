@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Cryptography;
 using MassTransit;
@@ -14,7 +15,9 @@ namespace WS.StagePass.Ticketing.Controllers;
 [ApiController]
 [Authorize]
 [Route("api/reservations")]
-[ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[Tags("Reservations")]
+[Description("Manages idempotent ticket reservations and cancellations.")]
+[ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
 public class ReservationsController : ControllerBase
 {
     private const string IdempotencyHeader = "Idempotency-Key";
@@ -34,8 +37,9 @@ public class ReservationsController : ControllerBase
         _publishEndpoint = publishEndpoint;
     }
 
-    // Creates a reservation and deducts seats from the ticket zone. Supports the optional Idempotency-Key header
     [HttpPost]
+    [EndpointSummary("Creates a ticket reservation.")]
+    [EndpointDescription("Creates a reservation, deducts seats from the ticket zone, generates an SP-2026 ticket code, and publishes TicketsReservedEvent.")]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(ReservationDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ReservationDto), StatusCodes.Status201Created)]
@@ -43,8 +47,8 @@ public class ReservationsController : ControllerBase
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Create(
-        [FromBody] CreateReservationRequest request,
-        [FromHeader(Name = IdempotencyHeader)] string? idempotencyKey,
+        [FromBody, Description("Reservation request payload.")] CreateReservationRequest request,
+        [FromHeader(Name = IdempotencyHeader), Description("Optional Idempotency-Key header (max 200 characters) to safely replay duplicate requests without double-charging or deducting seats twice.")] string? idempotencyKey,
         CancellationToken cancellationToken)
     {
         if (!TryGetUserId(out var userId))
@@ -143,11 +147,12 @@ public class ReservationsController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = reservation.Id }, ToDto(reservation));
     }
 
-    // Returns all reservations ordered by creation date descending (Admin only)
     [HttpGet]
     [Authorize(Roles = "Admin")]
+    [EndpointSummary("Lists all reservations (Admin only).")]
+    [EndpointDescription("Returns all reservations ordered by creation date descending (Admin only).")]
     [ProducesResponseType(typeof(IEnumerable<ReservationDto>), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
     {
         var reservations = await _dbContext.Reservations
@@ -159,8 +164,9 @@ public class ReservationsController : ControllerBase
         return Ok(reservations.Select(ToDto));
     }
 
-    // Returns all reservations belonging to the authenticated user
     [HttpGet("mine")]
+    [EndpointSummary("Lists current user reservations.")]
+    [EndpointDescription("Returns all reservations belonging to the authenticated user ordered by creation date descending.")]
     [ProducesResponseType(typeof(IEnumerable<ReservationDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMine(CancellationToken cancellationToken)
     {
@@ -179,12 +185,15 @@ public class ReservationsController : ControllerBase
         return Ok(reservations.Select(ToDto));
     }
 
-    // Returns a specific reservation by identifier (owner or Admin only)
     [HttpGet("{id:guid}")]
+    [EndpointSummary("Gets a reservation by identifier.")]
+    [EndpointDescription("Returns a specific reservation by identifier (owner or Admin only).")]
     [ProducesResponseType(typeof(ReservationDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetById(
+        [Description("Reservation identifier.")] Guid id,
+        CancellationToken cancellationToken)
     {
         if (!TryGetUserId(out var userId))
         {
@@ -209,13 +218,16 @@ public class ReservationsController : ControllerBase
         return Ok(ToDto(reservation));
     }
 
-    // Cancels a confirmed reservation and restores its seats to the ticket zone
     [HttpDelete("{id:guid}")]
+    [EndpointSummary("Cancels a confirmed reservation.")]
+    [EndpointDescription("Cancels a confirmed reservation, restores its seats to the ticket zone, and publishes TicketsCancelledEvent (owner or Admin only).")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Cancel(Guid id, CancellationToken cancellationToken)
+    public async Task<IActionResult> Cancel(
+        [Description("Reservation identifier.")] Guid id,
+        CancellationToken cancellationToken)
     {
         if (!TryGetUserId(out var userId))
         {

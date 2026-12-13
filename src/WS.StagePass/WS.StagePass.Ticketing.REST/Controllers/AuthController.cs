@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +11,8 @@ namespace WS.StagePass.Ticketing.Controllers;
 
 [ApiController]
 [Route("api/auth")]
+[Tags("Auth")]
+[Description("Manages user registration and JWT Bearer authentication.")]
 public class AuthController : ControllerBase
 {
     private readonly TicketingDbContext _dbContext;
@@ -21,14 +24,18 @@ public class AuthController : ControllerBase
         _jwtTokenService = jwtTokenService;
     }
 
-    // Registers a new user with role Fan or Promoter.
     [HttpPost("register")]
     [AllowAnonymous]
+    [EndpointSummary("Registers a new user account.")]
+    [EndpointDescription("Creates a new user with role Fan or Promoter and hashes their password using BCrypt.")]
+    [Consumes("application/json")]
     [ProducesResponseType(typeof(UserDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
-    public async Task<IActionResult> Register([FromBody] RegisterRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> Register(
+        [FromBody, Description("User registration payload.")] RegisterRequest request,
+        CancellationToken cancellationToken)
     {
         var requestedRole = request.Role.Trim();
 
@@ -86,13 +93,17 @@ public class AuthController : ControllerBase
         return Created(string.Empty, userDto);
     }
 
-    // Authenticates a user and returns a signed JWT Bearer token.
     [HttpPost("login")]
     [AllowAnonymous]
+    [EndpointSummary("Authenticates a user and issues a JWT token.")]
+    [EndpointDescription("Validates user credentials and returns a signed JWT Bearer access token.")]
+    [Consumes("application/json")]
     [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
-    public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
+    public async Task<IActionResult> Login(
+        [FromBody, Description("Login credentials.")] LoginRequest request,
+        CancellationToken cancellationToken)
     {
         var normalizedEmail = request.Email.Trim().ToLowerInvariant();
         var user = await _dbContext.Users

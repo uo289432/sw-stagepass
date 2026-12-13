@@ -1,6 +1,7 @@
 using System.Text;
 using MassTransit;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -75,37 +76,57 @@ builder.Services.AddAuthorization();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
-// Controllers & Swagger
+// Controllers & OpenAPI
 builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(options =>
+builder.Services.AddOpenApi(options =>
 {
-    options.SwaggerDoc("v1", new OpenApiInfo
+    options.AddDocumentTransformer((document, _, _) =>
     {
-        Title = "StagePass Ticketing API",
-        Version = "v1",
-        Description = "REST API for StagePass user management, ticket zones, and reservations."
+        document.Info = new OpenApiInfo
+        {
+            Title = "StagePass Ticketing API",
+            Version = "v1",
+            Description = "REST API for StagePass managing JWT authentication, ticket zone inventory, and idempotent reservations with RabbitMQ event publishing."
+        };
+
+        document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes ??= new Dictionary<string, OpenApiSecurityScheme>();
+        document.Components.SecuritySchemes[JwtBearerDefaults.AuthenticationScheme] = new OpenApiSecurityScheme
+        {
+            Name = "Authorization",
+            Description = "Enter your JWT token. Example: eyJhbGciOiJIUzI1NiIs...",
+            In = ParameterLocation.Header,
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT"
+        };
+
+        return Task.CompletedTask;
     });
 
-    var bearerScheme = new OpenApiSecurityScheme
+    options.AddOperationTransformer((operation, context, _) =>
     {
-        Name = "Authorization",
-        Description = "Enter your JWT token. Example: eyJhbGciOiJIUzI1NiIs...",
-        In = ParameterLocation.Header,
-        Type = SecuritySchemeType.Http,
-        Scheme = "bearer",
-        BearerFormat = "JWT",
-        Reference = new OpenApiReference
-        {
-            Type = ReferenceType.SecurityScheme,
-            Id = JwtBearerDefaults.AuthenticationScheme
-        }
-    };
+        var metadata = context.Description.ActionDescriptor.EndpointMetadata;
+        var requiresAuth = metadata.OfType<IAuthorizeData>().Any()
+            && !metadata.OfType<IAllowAnonymous>().Any();
 
-    options.AddSecurityDefinition(JwtBearerDefaults.AuthenticationScheme, bearerScheme);
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
-    {
-        { bearerScheme, Array.Empty<string>() }
+        if (requiresAuth)
+        {
+            operation.Security ??= new List<OpenApiSecurityRequirement>();
+            operation.Security.Add(new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecurityScheme
+                {
+                    Reference = new OpenApiReference
+                    {
+                        Type = ReferenceType.SecurityScheme,
+                        Id = JwtBearerDefaults.AuthenticationScheme
+                    }
+                }] = Array.Empty<string>()
+            });
+        }
+
+        return Task.CompletedTask;
     });
 });
 
@@ -120,12 +141,12 @@ if (!app.Environment.IsEnvironment("Testing"))
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() || builder.Configuration.GetValue<bool>("Swagger:Enabled"))
 {
-    app.UseSwagger();
+    app.MapOpenApi();
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/swagger/v1/swagger.json", "StagePass Ticketing API v1");
+        options.SwaggerEndpoint("/openapi/v1.json", "StagePass Ticketing API v1");
     });
 }
 
@@ -134,6 +155,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapGet("/health", () => Results.Ok(new { service = "WS.StagePass.Ticketing", status = "ok" }))
-    .Produces(StatusCodes.Status200OK);
+    .Produces(StatusCodes.Status200OK)
+    .ExcludeFromDescription();
 
 app.Run();

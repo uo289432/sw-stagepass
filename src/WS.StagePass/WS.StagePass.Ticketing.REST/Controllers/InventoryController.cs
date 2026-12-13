@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using MassTransit;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,6 +12,8 @@ namespace WS.StagePass.Ticketing.Controllers;
 
 [ApiController]
 [Route("api/inventory")]
+[Tags("Inventory")]
+[Description("Manages concert ticket zone inventory and pricing.")]
 public class InventoryController : ControllerBase
 {
     private readonly TicketingDbContext _dbContext;
@@ -22,12 +25,15 @@ public class InventoryController : ControllerBase
         _publishEndpoint = publishEndpoint;
     }
 
-    // Returns the ticket zones for a concert including price, total capacity, and available seats.
     [HttpGet("concerts/{concertId:guid}", Name = nameof(GetConcertZones))]
     [AllowAnonymous]
+    [EndpointSummary("Gets ticket zones for a concert.")]
+    [EndpointDescription("Returns the ticket zones for a concert ordered by price ascending, including price, total capacity, and available seats.")]
     [ProducesResponseType(typeof(ConcertInventoryDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> GetConcertZones(Guid concertId, CancellationToken cancellationToken)
+    public async Task<IActionResult> GetConcertZones(
+        [Description("Concert identifier.")] Guid concertId,
+        CancellationToken cancellationToken)
     {
         var zones = await _dbContext.TicketZones
             .AsNoTracking()
@@ -49,18 +55,19 @@ public class InventoryController : ControllerBase
         return Ok(new ConcertInventoryDto(concertId, zones));
     }
 
-    // Adds a new ticket zone to a concert (Promoter or Admin only).
     [HttpPost("concerts/{concertId:guid}/zones")]
     [Authorize(Roles = "Promoter,Admin")]
+    [EndpointSummary("Creates a new ticket zone for a concert.")]
+    [EndpointDescription("Adds a new ticket zone to a concert and publishes a TicketZoneCreatedEvent (Promoter or Admin only).")]
     [Consumes("application/json")]
     [ProducesResponseType(typeof(TicketZoneDto), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CreateZone(
-        Guid concertId,
-        [FromBody] CreateTicketZoneRequest request,
+        [Description("Concert identifier.")] Guid concertId,
+        [FromBody, Description("Ticket zone creation payload.")] CreateTicketZoneRequest request,
         CancellationToken cancellationToken)
     {
         var name = request.Name.Trim();
