@@ -41,6 +41,7 @@ services:
     build:
       context: .
       dockerfile: src/WS.StagePass/WS.StagePass.Ticketing.REST/Dockerfile
+    image: 156.35.95.63:5000/stagepass-ticketing-api:latest
     container_name: stagepass-ticketing-api
     restart: unless-stopped
     depends_on:
@@ -65,6 +66,7 @@ services:
     build:
       context: .
       dockerfile: src/WS.StagePass/WS.StagePass.Catalog.GraphQL/Dockerfile
+    image: 156.35.95.63:5000/stagepass-catalog-graphql:latest
     container_name: stagepass-catalog-graphql
     restart: unless-stopped
     depends_on:
@@ -89,6 +91,7 @@ services:
     build:
       context: .
       dockerfile: src/WS.StagePass/WS.StagePass.ApiGateway/Dockerfile
+    image: 156.35.95.63:5000/stagepass-api-gateway:latest
     container_name: stagepass-api-gateway
     restart: unless-stopped
     depends_on:
@@ -102,7 +105,21 @@ services:
       RateLimiting__PermitLimit: ${RATE_LIMIT_PERMIT:-60}
       RateLimiting__WindowSeconds: ${RATE_LIMIT_WINDOW:-60}
     ports:
-      - "5000:8080"
+      - "5003:8080"
+    networks:
+      - stagepass-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: 156.35.95.63:5000/stagepass-frontend:latest
+    container_name: stagepass-frontend
+    restart: unless-stopped
+    depends_on:
+      - api-gateway
+    ports:
+      - "8080:80"
     networks:
       - stagepass-net
 
