@@ -7,10 +7,10 @@ import { getErrorMessage } from '../../api'
 import { useConcertZones, useCreateZone } from '../../hooks'
 import { formatCurrency } from '../../lib/formatters'
 import { validateNumberInRange, validatePositiveInteger } from '../../lib/validators'
-import type { ConcertDto } from '../../types'
+import type { ConcertManagementDto } from '../../types'
 
 export interface AddZoneModalProps {
-  concert: ConcertDto | null
+  concert: ConcertManagementDto | null
   opened: boolean
   onClose: () => void
 }
@@ -24,7 +24,7 @@ interface ZoneFormValues {
 const MAX_SEATS_PER_ZONE = 1_000_000
 const MAX_ZONE_PRICE = 99_999_999.99
 
-function AddZoneForm({ concert, onClose }: { concert: ConcertDto; onClose: () => void }) {
+function AddZoneForm({ concert, onClose }: { concert: ConcertManagementDto; onClose: () => void }) {
   const { data: existingZones = [] } = useConcertZones(concert.id)
   const createZone = useCreateZone()
   const [submitError, setSubmitError] = useState<string | null>(null)

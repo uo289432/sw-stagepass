@@ -152,6 +152,35 @@ export interface ConcertDto {
   venue: VenueDto
 }
 
+export interface ConcertListDto {
+  id: string
+  title: string
+  dateUtc: string
+  status: ConcertStatus
+  availableSeatsSummary: number
+  totalSeatsSummary: number
+  promoterId: string
+  artist: Pick<ArtistDto, 'name' | 'genre' | 'imageUrl'>
+  venue: Pick<VenueDto, 'name' | 'city'>
+}
+
+export type ConcertManagementDto = Pick<
+  ConcertDto,
+  | 'id'
+  | 'title'
+  | 'description'
+  | 'dateUtc'
+  | 'status'
+  | 'availableSeatsSummary'
+  | 'totalSeatsSummary'
+  | 'promoterId'
+  | 'artistId'
+  | 'venueId'
+> & {
+  artist: Pick<ArtistDto, 'name'>
+  venue: Pick<VenueDto, 'name' | 'city'>
+}
+
 export interface CreateConcertInput {
   title: string
   description: string

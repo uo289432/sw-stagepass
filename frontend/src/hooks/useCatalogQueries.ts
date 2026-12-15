@@ -16,6 +16,14 @@ export function useConcerts(enabled = true) {
   })
 }
 
+export function useConcertsForManagement(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.concerts.managementList(),
+    queryFn: () => catalogClient.getConcertsForManagement(),
+    enabled,
+  })
+}
+
 export function useConcertsByPromoter(promoterId: string, enabled = true) {
   return useQuery({
     queryKey: queryKeys.concerts.byPromoter(promoterId),

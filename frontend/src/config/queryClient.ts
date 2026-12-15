@@ -23,6 +23,7 @@ export const queryKeys = {
   concerts: {
     all: ['concerts'] as const,
     list: () => [...queryKeys.concerts.all, 'list'] as const,
+    managementList: () => [...queryKeys.concerts.all, 'management-list'] as const,
     byPromoter: (promoterId: string) => [...queryKeys.concerts.all, 'promoter', promoterId] as const,
     detail: (id: string) => [...queryKeys.concerts.all, 'detail', id] as const,
   },

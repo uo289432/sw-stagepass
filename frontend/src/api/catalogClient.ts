@@ -5,6 +5,8 @@ import { httpClient } from './httpClient'
 import type {
   ArtistDto,
   ConcertDto,
+  ConcertListDto,
+  ConcertManagementDto,
   CreateArtistInput,
   CreateConcertInput,
   CreateVenueInput,
@@ -199,11 +201,50 @@ const CONCERT_CORE_FIELDS = `
   createdAtUtc
 `
 
-/** Lightweight selection WITHOUT externalInfo to avoid external Deezer API calls on list views. */
+/** Selection used by mutations; excludes external Deezer data. */
 const CONCERT_SUMMARY_SELECTION = `
   ${CONCERT_CORE_FIELDS}
   artist { ${ARTIST_CORE_FIELDS} }
   venue { ${VENUE_CORE_FIELDS} }
+`
+
+/** Fields consumed by the public concert list and its filters/cards. */
+const CONCERT_LIST_SELECTION = `
+  id
+  title
+  dateUtc
+  status
+  availableSeatsSummary
+  totalSeatsSummary
+  promoterId
+  artist {
+    name
+    genre
+    imageUrl
+  }
+  venue {
+    name
+    city
+  }
+`
+
+/** Fields needed to manage concerts, including opening the edit and zone modals. */
+const CONCERT_MANAGEMENT_SELECTION = `
+  id
+  title
+  description
+  dateUtc
+  status
+  availableSeatsSummary
+  totalSeatsSummary
+  promoterId
+  artistId
+  venueId
+  artist { name }
+  venue {
+    name
+    city
+  }
 `
 
 /** Full selection WITH Deezer externalInfo exclusively for the concert detail view. */
@@ -219,22 +260,33 @@ const CONCERT_DETAIL_SELECTION = `
 // ===================== Catalog GraphQL client operations =====================
 
 export const catalogClient = {
-  async getConcerts(): Promise<ConcertDto[]> {
-    const data = await executeGraphQL<{ concerts: ConcertDto[] }>(`
+  async getConcerts(): Promise<ConcertListDto[]> {
+    const data = await executeGraphQL<{ concerts: ConcertListDto[] }>(`
       query GetConcerts {
         concerts(order: { dateUtc: ASC }) {
-          ${CONCERT_SUMMARY_SELECTION}
+          ${CONCERT_LIST_SELECTION}
         }
       }
     `)
     return data.concerts
   },
 
-  async getConcertsByPromoter(promoterId: string): Promise<ConcertDto[]> {
-    const data = await executeGraphQL<{ concerts: ConcertDto[] }>(
+  async getConcertsForManagement(): Promise<ConcertManagementDto[]> {
+    const data = await executeGraphQL<{ concerts: ConcertManagementDto[] }>(`
+      query GetConcertsForManagement {
+        concerts(order: { dateUtc: ASC }) {
+          ${CONCERT_MANAGEMENT_SELECTION}
+        }
+      }
+    `)
+    return data.concerts
+  },
+
+  async getConcertsByPromoter(promoterId: string): Promise<ConcertManagementDto[]> {
+    const data = await executeGraphQL<{ concerts: ConcertManagementDto[] }>(
       `query GetConcertsByPromoter($promoterId: UUID!) {
         concerts(where: { promoterId: { eq: $promoterId } }, order: { dateUtc: ASC }) {
-          ${CONCERT_SUMMARY_SELECTION}
+          ${CONCERT_MANAGEMENT_SELECTION}
         }
       }`,
       { promoterId },

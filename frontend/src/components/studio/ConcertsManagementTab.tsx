@@ -6,9 +6,9 @@ import { IconBan, IconCalendarOff, IconCalendarPlus, IconEdit, IconPlus } from '
 import { getErrorMessage } from '../../api'
 import { buildConcertDetailPath } from '../../config/routes'
 import { useAuth } from '../../context'
-import { useCancelConcert, useConcerts, useConcertsByPromoter } from '../../hooks'
+import { useCancelConcert, useConcertsByPromoter, useConcertsForManagement } from '../../hooks'
 import { formatDateTime } from '../../lib/formatters'
-import type { ConcertDto } from '../../types'
+import type { ConcertManagementDto } from '../../types'
 import { ConfirmActionModal } from '../common/ConfirmActionModal'
 import { EmptyState, ErrorState } from '../common/FeedbackStates'
 import { ConcertStatusBadge } from '../concerts/ConcertStatusBadge'
@@ -21,16 +21,16 @@ export interface ConcertsManagementTabProps {
 
 export function ConcertsManagementTab({ onGoToPublish }: ConcertsManagementTabProps) {
   const { user, isAdmin } = useAuth()
-  const allConcertsQuery = useConcerts(isAdmin)
+  const allConcertsQuery = useConcertsForManagement(isAdmin)
   const promoterConcertsQuery = useConcertsByPromoter(user?.id ?? '', !isAdmin && Boolean(user?.id))
   const { data: concerts = [], isPending, isError, error, refetch } = isAdmin
     ? allConcertsQuery
     : promoterConcertsQuery
   const cancelConcert = useCancelConcert()
 
-  const [concertToEdit, setConcertToEdit] = useState<ConcertDto | null>(null)
-  const [concertForZone, setConcertForZone] = useState<ConcertDto | null>(null)
-  const [concertToCancel, setConcertToCancel] = useState<ConcertDto | null>(null)
+  const [concertToEdit, setConcertToEdit] = useState<ConcertManagementDto | null>(null)
+  const [concertForZone, setConcertForZone] = useState<ConcertManagementDto | null>(null)
+  const [concertToCancel, setConcertToCancel] = useState<ConcertManagementDto | null>(null)
 
   const handleConfirmCancel = async () => {
     if (!concertToCancel) return

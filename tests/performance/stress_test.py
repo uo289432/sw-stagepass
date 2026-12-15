@@ -2,11 +2,11 @@ from locust import LoadTestShape
 
 
 class StressTest(LoadTestShape):
-    time_limit = 180
-    initial_load = 20
-    step_time = 20
-    step_load = 20
-    spawn_rate = 10
+    time_limit = 210
+    initial_load = 50
+    step_time = 30
+    step_load = 50
+    spawn_rate = 5
 
     def tick(self):
         run_time = self.get_run_time()

@@ -1,4 +1,4 @@
-import type { ConcertDto, ConcertStatus } from '../types'
+import type { ConcertListDto, ConcertStatus } from '../types'
 
 export type ConcertSortOrder = 'asc' | 'desc'
 
@@ -36,11 +36,11 @@ export function uniqueSortedStrings(values: string[]): string[] {
 }
 
 export function applyConcertFilters(
-  concerts: ConcertDto[],
+  concerts: ConcertListDto[],
   filters: ConcertFilters,
   debouncedSearch: string,
   currentUserId?: string,
-): ConcertDto[] {
+): ConcertListDto[] {
   const term = debouncedSearch.trim().toLowerCase()
   const direction = filters.sort === 'asc' ? 1 : -1
 

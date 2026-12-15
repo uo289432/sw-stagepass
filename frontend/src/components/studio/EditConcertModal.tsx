@@ -11,10 +11,10 @@ import {
   localDateTimeInputToIsoUtc,
   toLocalDateTimeInputValue,
 } from '../../lib/formatters'
-import type { ConcertDto, UpdateConcertInput } from '../../types'
+import type { ConcertManagementDto, UpdateConcertInput } from '../../types'
 
 export interface EditConcertModalProps {
-  concert: ConcertDto | null
+  concert: ConcertManagementDto | null
   opened: boolean
   onClose: () => void
 }
@@ -27,7 +27,7 @@ interface EditConcertFormValues {
   dateLocal: string
 }
 
-function EditConcertForm({ concert, onClose }: { concert: ConcertDto; onClose: () => void }) {
+function EditConcertForm({ concert, onClose }: { concert: ConcertManagementDto; onClose: () => void }) {
   const { data: artists = [] } = useArtists()
   const { data: venues = [] } = useVenues()
   const updateConcert = useUpdateConcert()

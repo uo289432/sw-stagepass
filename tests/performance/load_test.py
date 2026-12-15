@@ -2,9 +2,9 @@ from locust import LoadTestShape
 
 
 class ConstantLoadTest(LoadTestShape):
-    time_limit = 120
-    user_count = 20
-    spawn_rate = 5
+    time_limit = 180
+    user_count = 30
+    spawn_rate = 3
 
     def tick(self):
         if self.get_run_time() >= self.time_limit:

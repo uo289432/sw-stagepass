@@ -5,10 +5,10 @@ import { IconCalendarEvent, IconMapPin, IconMicrophone2 } from '@tabler/icons-re
 import { buildConcertDetailPath } from '../../config/routes'
 import { getAvailabilityMetrics } from '../../lib/availability'
 import { formatDateTime, formatInteger } from '../../lib/formatters'
-import type { ConcertDto } from '../../types'
+import type { ConcertListDto } from '../../types'
 import { ConcertStatusBadge } from './ConcertStatusBadge'
 
-export function ConcertCard({ concert }: { concert: ConcertDto }) {
+export function ConcertCard({ concert }: { concert: ConcertListDto }) {
   const { artist, venue } = concert
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null)
   const available = concert.availableSeatsSummary
